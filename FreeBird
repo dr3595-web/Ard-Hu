@@ -1,0 +1,48 @@
+#include "pitches.h"
+
+const int buzzerPin = 2;
+const int potD = A0; // D string
+const int potA = A1; // A string
+
+void setup() {
+  pinMode(buzzerPin, OUTPUT);
+  Serial.begin(115200);
+}
+
+void loop() {
+  static unsigned long songStart = 0;
+  unsigned long now = millis();
+  
+  int rawD = analogRead(potD);
+  int rawA = analogRead(potA);
+  float freqToPlay = 0;
+
+  // Potentiometer override
+  if (rawD > 10 && rawD < 1010) freqToPlay = 293.66; // example mapping
+  else if (rawA > 10 && rawA < 1010) freqToPlay = 440.00;
+
+  // Automatic song if no pot input
+  if (freqToPlay == 0) {
+    if (songStart == 0) songStart = now;
+    unsigned long songTime = now - songStart;
+    
+    for (int i = 0; i < AUTO_NOTES_COUNT; i++) {
+      if (songTime >= AUTO_NOTES[i].startTimeMs && songTime < AUTO_NOTES[i].startTimeMs + AUTO_NOTES[i].durMs) {
+        freqToPlay = AUTO_NOTES[i].freq;
+        break;
+      }
+    }
+
+    // Loop the song
+    if (songTime > AUTO_NOTES[AUTO_NOTES_COUNT-1].startTimeMs + AUTO_NOTES[AUTO_NOTES_COUNT-1].durMs) {
+      songStart = now;
+    }
+  } else {
+    songStart = 0;
+  }
+
+  if (freqToPlay > 0) tone(buzzerPin, freqToPlay);
+  else noTone(buzzerPin);
+
+  delay(10);
+}
