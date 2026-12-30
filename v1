@@ -1,0 +1,10 @@
+#include "pitches.h"
+const int buzzerPin = 2;   // Buzzer outputconst int potD = A0;       // Erhu D4 Potentiometer const int potA = A1;       // Erhu A4 Potentiometer
+void setup() {  Serial.begin(115200);  pinMode(buzzerPin, OUTPUT);}
+void loop() {  int valD = analogRead(potD); // 0-1023  int valA = analogRead(potA); // 0-1023
+  float freqD = 0;  float freqA = 0;
+  // Only map if above 40 to avoid default sound  if (valD > 40) {    int noteIndexD = map(valD, 40, 1023, 2, 38);  // D4 string    freqD = NOTES[noteIndexD];  }
+  if (valA > 40) {    int noteIndexA = map(valA, 40, 1023, 9, 46);  // A4 string    freqA = NOTES[noteIndexA];  }
+  // Choose which frequency to play (if any)  float freqToPlay = 0;  if (valD > 40 || valA > 40) {    freqToPlay = (valD > valA) ? freqD : freqA;    tone(buzzerPin, freqToPlay);  } else {    noTone(buzzerPin); // silence when both are below 40  }
+  Serial.print("PotD: "); Serial.print(valD);  Serial.print(" FreqD: "); Serial.print(freqD);  Serial.print(" | PotA: "); Serial.print(valA);  Serial.print(" FreqA: "); Serial.println(freqA);
+  delay(5);}
